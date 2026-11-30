@@ -1,7 +1,7 @@
 import {
   AlertTriangle,
   Bell,
-  CloudRain,
+  Eye,
   LayoutGrid,
   MapPin,
   Menu,
@@ -30,7 +30,7 @@ const NAV_ITEMS: { id: PageId; label: string; icon: typeof LayoutGrid }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutGrid },
   { id: 'village-detail', label: 'Village detail', icon: MapPin },
   { id: 'alerts', label: 'Alerts', icon: Bell },
-  { id: 'environmental', label: 'Environmental data', icon: CloudRain },
+  { id: 'screening', label: 'Screening data', icon: Eye },
 ];
 
 export function Layout({
@@ -98,27 +98,29 @@ export function Layout({
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#163300]">
-      {/* Top Horizontal Navigation Bar (Wise-style) */}
-      <header className="sticky top-0 z-30 border-b border-[#e2e7df] bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          {/* Left: Brand + Horizontal Nav Pills */}
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      {/* Top Healthcare Navigation Bar */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <button
               type="button"
               onClick={() => handleNavClick('overview')}
-              className="flex items-center gap-2 text-left"
+              className="flex items-center gap-2.5 text-left"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#163300] text-[#9FE870]">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white">
                 <Shield className="h-4 w-4" aria-hidden="true" />
               </div>
-              <span className="font-display text-lg font-extrabold tracking-tight text-[#163300]">
-                VillageGuard
-              </span>
+              <div className="leading-tight">
+                <div className="text-sm font-semibold text-slate-900">VillageGuard</div>
+                <div className="hidden text-[11px] text-slate-500 sm:block">
+                  Jaundice early warning
+                </div>
+              </div>
             </button>
 
             <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
-              {NAV_ITEMS.map(({ id, label }) => {
+              {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
                 const isActive = activePage === id;
                 return (
                   <button
@@ -126,15 +128,19 @@ export function Layout({
                     type="button"
                     onClick={() => handleNavClick(id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-[#9FE870] text-[#163300]'
-                        : 'text-[#163300] hover:bg-[#f2f5f0]'
+                        ? 'bg-teal-50 text-teal-800'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                     }`}
                   >
+                    <Icon
+                      className={`h-4 w-4 ${isActive ? 'text-teal-700' : 'text-slate-400'}`}
+                      aria-hidden="true"
+                    />
                     <span>{label}</span>
                     {id === 'alerts' && newAlertsCount > 0 && (
-                      <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums">
+                      <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white tabular-nums">
                         {newAlertsCount}
                       </span>
                     )}
@@ -144,11 +150,11 @@ export function Layout({
             </nav>
           </div>
 
-          {/* Right: Search + Village Select + Profile + Mobile Menu */}
+          {/* Right controls */}
           <div className="flex items-center gap-2.5">
-            <div ref={searchWrapperRef} className="relative hidden w-56 sm:block lg:w-64">
+            <div ref={searchWrapperRef} className="relative hidden w-52 sm:block lg:w-60">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5c6b54]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
                 aria-hidden="true"
               />
               <input
@@ -160,21 +166,19 @@ export function Layout({
                   setSearchFocused(true);
                 }}
                 placeholder={
-                  activePage === 'alerts'
-                    ? 'Search alerts...'
-                    : 'Search villages...'
+                  activePage === 'alerts' ? 'Search alerts...' : 'Search locations...'
                 }
-                aria-label="Search villages or alerts"
-                className="h-9 w-full rounded-full border border-[#d4dbd0] bg-[#f4f6f3] pl-9 pr-3 text-sm text-[#163300] placeholder:text-[#5c6b54] focus:border-[#163300] focus:bg-white focus:outline-none"
+                aria-label="Search locations or alerts"
+                className="h-9 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none"
               />
 
               {searchFocused &&
                 activePage !== 'alerts' &&
                 searchQuery.trim().length > 0 && (
-                  <div className="absolute left-0 right-0 top-full z-40 mt-1.5 rounded-2xl border border-[#d4dbd0] bg-white py-1.5 shadow-md">
+                  <div className="absolute left-0 right-0 top-full z-40 mt-1 rounded-lg border border-slate-200 bg-white py-1 shadow-md">
                     {matchingVillages.length === 0 ? (
-                      <div className="px-4 py-2 text-xs text-[#5c6b54]">
-                        No villages matching &ldquo;{searchQuery}&rdquo;
+                      <div className="px-3 py-2 text-xs text-slate-500">
+                        No locations matching &ldquo;{searchQuery}&rdquo;
                       </div>
                     ) : (
                       matchingVillages.map((village) => (
@@ -186,12 +190,10 @@ export function Layout({
                             onNavigate('village-detail');
                             setSearchFocused(false);
                           }}
-                          className="flex w-full items-center justify-between px-4 py-2 text-left text-sm text-[#45553d] hover:bg-[#f4f6f3]"
+                          className="flex w-full items-center justify-between px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
                         >
-                          <span className="font-semibold text-[#163300]">
-                            {village.name}
-                          </span>
-                          <span className="text-xs text-[#5c6b54]">
+                          <span className="font-medium text-slate-900">{village.name}</span>
+                          <span className="text-xs text-slate-500">
                             {village.riskLevel} · {village.riskScore}/100
                           </span>
                         </button>
@@ -203,7 +205,7 @@ export function Layout({
 
             <div className="hidden md:block">
               <label htmlFor="topbar-village-select" className="sr-only">
-                Select village
+                Select location
               </label>
               <select
                 id="topbar-village-select"
@@ -214,7 +216,7 @@ export function Layout({
                     onNavigate('village-detail');
                   }
                 }}
-                className="h-9 rounded-full border border-[#d4dbd0] bg-white px-3 text-xs font-semibold text-[#163300] focus:border-[#163300] focus:outline-none"
+                className="h-9 rounded-md border border-slate-200 bg-white px-2.5 text-sm text-slate-700 focus:border-teal-600 focus:outline-none"
               >
                 {villages.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -225,7 +227,7 @@ export function Layout({
             </div>
 
             <div
-              className="hidden h-9 w-9 items-center justify-center rounded-full bg-[#163300] text-xs font-bold text-[#9FE870] sm:flex"
+              className="hidden h-8 w-8 items-center justify-center rounded-full bg-teal-700 text-xs font-semibold text-white sm:flex"
               title="District Health Officer · Kothri 100 km Zone (MP)"
             >
               DH
@@ -234,29 +236,25 @@ export function Layout({
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="inline-flex items-center justify-center rounded-full border border-[#d4dbd0] p-2 text-[#163300] hover:bg-[#f4f6f3] lg:hidden"
+              className="inline-flex items-center justify-center rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 lg:hidden"
               aria-label="Toggle navigation menu"
             >
-              {mobileMenuOpen ? (
-                <X className="h-5 w-5" />
-              ) : (
-                <Menu className="h-5 w-5" />
-              )}
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile dropdown navigation */}
+        {/* Mobile navigation drawer */}
         {mobileMenuOpen && (
-          <div className="border-t border-[#e2e7df] bg-white px-4 py-3 lg:hidden">
+          <div className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
             <div className="mb-3 sm:hidden">
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search villages or alerts..."
-                aria-label="Search villages or alerts"
-                className="h-9 w-full rounded-full border border-[#d4dbd0] bg-[#f4f6f3] px-4 text-sm text-[#163300]"
+                placeholder="Search locations or alerts..."
+                aria-label="Search locations or alerts"
+                className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900"
               />
             </div>
             <nav className="flex flex-wrap gap-1.5" aria-label="Mobile navigation">
@@ -267,16 +265,16 @@ export function Layout({
                     key={id}
                     type="button"
                     onClick={() => handleNavClick(id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold ${
+                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${
                       isActive
-                        ? 'bg-[#9FE870] text-[#163300]'
-                        : 'bg-[#f4f6f3] text-[#163300]'
+                        ? 'bg-teal-50 text-teal-800'
+                        : 'bg-slate-100 text-slate-700'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{label}</span>
                     {id === 'alerts' && newAlertsCount > 0 && (
-                      <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                      <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                         {newAlertsCount}
                       </span>
                     )}
@@ -288,68 +286,68 @@ export function Layout({
         )}
       </header>
 
-      {/* Global High-risk alert bar */}
-      {showGlobalHighRiskBanner && (
-        <div role="alert" className="border-b border-red-200 bg-red-50">
-          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      {/* Main Content Container */}
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+        {showGlobalHighRiskBanner && (
+          <div
+            role="alert"
+            className="mb-6 flex flex-col gap-3 rounded-lg border border-red-200 border-l-4 border-l-red-600 bg-red-50/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+          >
             <div className="flex items-start gap-3 sm:items-center">
               <AlertTriangle
                 className="mt-0.5 h-5 w-5 shrink-0 text-red-600 sm:mt-0"
                 aria-hidden="true"
               />
-              <p className="text-xs text-red-950 sm:text-sm">
-                <strong className="font-bold">
+              <div>
+                <p className="text-sm font-semibold text-red-900">
                   {highRiskVillages.length}{' '}
-                  {highRiskVillages.length === 1 ? 'village is' : 'villages are'} at High risk:
-                </strong>{' '}
-                {highRiskNamesSummary} need preventive action this week.
-              </p>
+                  {highRiskVillages.length === 1 ? 'location is' : 'locations are'} at
+                  High risk
+                </p>
+                <p className="text-xs text-red-800 sm:text-sm">
+                  {highRiskNamesSummary} need preventive action this week.
+                </p>
+              </div>
             </div>
 
             <div className="flex items-center gap-2 self-end sm:self-auto">
               <button
                 type="button"
                 onClick={onReviewHighRiskAlerts}
-                className="rounded-full bg-red-600 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-red-700"
+                className="rounded-md bg-red-600 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-red-700 sm:text-sm"
               >
                 Review alerts
               </button>
               <button
                 type="button"
                 onClick={() => setBannerDismissed(true)}
-                className="rounded-full p-1 text-red-700 hover:bg-red-100"
+                className="rounded-md p-1 text-red-700 hover:bg-red-100"
                 aria-label="Dismiss high risk banner"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Full-bleed page content */}
-      <main className="flex-1">{children}</main>
+        {children}
+      </main>
 
-      {/* Clean Wise-style footer */}
-      <footer className="border-t border-[#e2e7df] bg-[#f4f6f3] py-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#163300] text-[#9FE870]">
-              <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-            </div>
-            <div className="text-xs text-[#5c6b54]">
-              <strong className="font-semibold text-[#163300]">VillageGuard</strong> ·
-              Kothri 100 km Zone (MP) · Jaundice Surveillance · Week 48
-            </div>
+      {/* Clean Healthcare Footer */}
+      <footer className="border-t border-slate-200 bg-white py-5">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-4 sm:flex-row sm:items-center sm:px-6">
+          <div className="text-xs text-slate-500">
+            <strong className="font-semibold text-slate-700">VillageGuard</strong> ·
+            Kothri 100 km Zone (Madhya Pradesh) · Jaundice Surveillance · Week 48
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#163300]">
+          <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600">
             {NAV_ITEMS.map(({ id, label }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => handleNavClick(id)}
-                className="hover:underline"
+                className="hover:text-teal-700"
               >
                 {label}
               </button>

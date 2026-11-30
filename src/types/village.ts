@@ -2,7 +2,7 @@ export type RiskLevel = 'High' | 'Medium' | 'Low';
 
 export type AlertStatus = 'New' | 'Acknowledged' | 'In progress' | 'Resolved';
 
-export type PageId = 'overview' | 'village-detail' | 'alerts' | 'environmental';
+export type PageId = 'overview' | 'village-detail' | 'alerts' | 'screening';
 
 export interface WeeklyCasePoint {
   week: string;
@@ -10,16 +10,14 @@ export interface WeeklyCasePoint {
   cases: number;
 }
 
-export interface EnvironmentalWeekPoint {
+export interface ScreeningWeekPoint {
   week: string;
   weekNumber: number;
-  rainfallMm: number;
-  tempAvg: number;
-  tempMin: number;
-  tempMax: number;
-  humidity: number;
-  soilMoisture: number;
-  waterContaminationIndex: number;
+  eyeYellowingPct: number;
+  urineBilirubinPct: number;
+  feverPct: number;
+  fatiguePct: number;
+  screeningsCount: number;
 }
 
 export interface RiskDriver {
@@ -36,14 +34,14 @@ export interface Village {
   nearestHealthCenterKm: number;
   riskLevel: RiskLevel;
   riskScore: number;
-  temperature: number;
-  humidity: number;
-  rainfall: number;
-  soilMoisture: number;
-  waterContaminationIndex: number;
+  eyeYellowingIndex: number;
+  urineBilirubinIndex: number;
+  feverRate: number;
+  fatigueRate: number;
+  weeklyScreenings: number;
   weeklyCases: WeeklyCasePoint[];
   forecastCases: WeeklyCasePoint[];
-  environmentalHistory: EnvironmentalWeekPoint[];
+  screeningHistory: ScreeningWeekPoint[];
   riskDrivers: RiskDriver[];
 }
 

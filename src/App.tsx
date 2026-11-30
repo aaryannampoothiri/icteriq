@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Layout } from './components/Layout';
 import { ErrorState, LoadingSkeleton } from './components/ui/StateFeedback';
 import { AlertsPage, type DateRangeFilter } from './pages/AlertsPage';
-import { EnvironmentalDataPage } from './pages/EnvironmentalDataPage';
 import { OverviewPage } from './pages/OverviewPage';
+import { ScreeningDataPage } from './pages/ScreeningDataPage';
 import { VillageDetailPage } from './pages/VillageDetailPage';
 import {
   buildOverviewSummary,
@@ -53,8 +53,31 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    void loadDashboardData();
-  }, [loadDashboardData]);
+    let active = true;
+    Promise.all([fetchVillages(), fetchAlerts()])
+      .then(([villagesRes, alertsRes]) => {
+        if (!active) return;
+        setVillages(villagesRes);
+        setAlerts(alertsRes);
+        if (villagesRes.length > 0) {
+          setSelectedVillageId((prev) =>
+            villagesRes.some((v) => v.id === prev) ? prev : villagesRes[0].id
+          );
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof Error ? err.message : 'An unexpected error occurred while loading data.'
+        );
+        setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const summary = useMemo(() => buildOverviewSummary(villages), [villages]);
 
@@ -120,13 +143,9 @@ export function App() {
       onReviewHighRiskAlerts={handleReviewHighRiskAlerts}
     >
       {loading ? (
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <LoadingSkeleton />
-        </div>
+        <LoadingSkeleton />
       ) : error ? (
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <ErrorState message={error} onRetry={loadDashboardData} />
-        </div>
+        <ErrorState message={error} onRetry={loadDashboardData} />
       ) : activePage === 'overview' ? (
         <OverviewPage
           summary={summary}
@@ -161,7 +180,7 @@ export function App() {
           onOpenVillageDetail={handleOpenVillageDetail}
         />
       ) : (
-        <EnvironmentalDataPage
+        <ScreeningDataPage
           villages={villages}
           village={selectedVillage}
           onSelectVillage={setSelectedVillageId}

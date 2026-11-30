@@ -49,7 +49,7 @@ export function VillageRiskMap({
     );
   }, [filteredVillages, selectedVillageId, villages]);
 
-  // Initialize Leaflet map once centered on Kothri, Madhya Pradesh (100 km radius)
+  // Initialize Leaflet map centered on Kothri, Madhya Pradesh (100 km radius)
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
@@ -71,11 +71,11 @@ export function VillageRiskMap({
     // 100 km prediction radius around Kothri, MP
     L.circle(KOTHRI_COORDS, {
       radius: 100000,
-      color: '#163300',
+      color: '#0f766e',
       weight: 1.5,
       dashArray: '6 4',
-      fillColor: '#9FE870',
-      fillOpacity: 0.08,
+      fillColor: '#0d9488',
+      fillOpacity: 0.05,
     }).addTo(map);
 
     const layerGroup = L.layerGroup().addTo(map);
@@ -117,7 +117,7 @@ export function VillageRiskMap({
             align-items:center;
             justify-content:center;
             border:2px solid #ffffff;
-            box-shadow:${isSelected ? '0 0 0 2px #0f172a, 0 2px 6px rgba(15,23,42,0.25)' : '0 1px 4px rgba(15,23,42,0.2)'};
+            box-shadow:${isSelected ? '0 0 0 2px #0f172a, 0 2px 6px rgba(15,23,42,0.2)' : '0 1px 3px rgba(15,23,42,0.18)'};
           ">
             ${village.riskScore}
           </div>
@@ -127,12 +127,12 @@ export function VillageRiskMap({
                   margin-top:3px;
                   padding:1px 5px;
                   border-radius:4px;
-                  background:rgba(255,255,255,0.92);
+                  background:#ffffff;
                   color:#0f172a;
                   font-size:10px;
                   font-weight:600;
                   white-space:nowrap;
-                  border:1px solid #e2e8f0;
+                  border:1px solid #cbd5e1;
                 ">${village.name}</span>`
               : ''
           }
@@ -166,9 +166,9 @@ export function VillageRiskMap({
     : 0;
 
   return (
-    <div className="flex flex-col rounded-2xl border border-[#e2e7df] bg-white p-4 sm:p-5">
+    <div className="flex flex-col rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="font-display text-base font-bold text-[#163300]">Village risk map</h2>
+        <h2 className="text-base font-semibold text-slate-900">Village risk map</h2>
 
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter map by risk level">
           {filterButtons.map(({ key, dotClass }) => {
@@ -178,10 +178,10 @@ export function VillageRiskMap({
                 key={key}
                 type="button"
                 onClick={() => setRiskFilter(key)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                   isActive
-                    ? 'border-[#163300] bg-[#163300] text-white'
-                    : 'border-[#d4dbd0] bg-white text-[#163300] hover:bg-[#f4f6f3]'
+                    ? 'border-teal-700 bg-teal-700 text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 {dotClass && (
@@ -191,7 +191,7 @@ export function VillageRiskMap({
                   />
                 )}
                 <span>{key}</span>
-                <span className={isActive ? 'text-[#9FE870]' : 'text-[#5c6b54]'}>
+                <span className={isActive ? 'text-teal-100' : 'text-slate-400'}>
                   · {counts[key]}
                 </span>
               </button>
@@ -200,29 +200,29 @@ export function VillageRiskMap({
         </div>
       </div>
 
-      <div className="relative mt-4 h-[360px] w-full overflow-hidden rounded-xl border border-[#d4dbd0] sm:h-[400px]">
-        <div ref={mapContainerRef} className="h-full w-full z-0" />
+      <div className="relative mt-4 h-[360px] w-full overflow-hidden rounded-lg border border-slate-200 sm:h-[400px]">
+        <div ref={mapContainerRef} className="z-0 h-full w-full" />
 
         {activeVillage && (
-          <div className="absolute bottom-3 left-3 right-3 z-[400] max-w-xs rounded-2xl border border-[#d4dbd0] bg-white p-4 shadow-sm">
+          <div className="absolute bottom-3 left-3 right-3 z-[400] max-w-xs rounded-lg border border-slate-300 bg-white p-3.5 shadow-sm">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-display text-sm font-bold text-[#163300]">
+              <span className="text-sm font-semibold text-slate-900">
                 {activeVillage.name}
               </span>
               <RiskBadge level={activeVillage.riskLevel} />
             </div>
 
-            <div className="mt-1.5 flex items-center gap-4 text-xs text-[#45553d]">
+            <div className="mt-1.5 flex items-center gap-4 text-xs text-slate-600">
               <span>
                 Risk score{' '}
-                <strong className="font-semibold text-[#163300] tabular-nums">
+                <strong className="font-semibold text-slate-900 tabular-nums">
                   {activeVillage.riskScore}
                 </strong>
                 /100
               </span>
               <span>
                 Cases this week{' '}
-                <strong className="font-semibold text-[#163300] tabular-nums">
+                <strong className="font-semibold text-slate-900 tabular-nums">
                   {latestCases}
                 </strong>
               </span>
@@ -231,7 +231,7 @@ export function VillageRiskMap({
             <button
               type="button"
               onClick={() => onOpenVillageDetail(activeVillage.id)}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#9FE870] px-3.5 py-1.5 text-xs font-semibold text-[#163300] transition-colors hover:bg-[#8cd95c]"
+              className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium text-teal-700 transition-colors hover:text-teal-800"
             >
               View village details
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -240,10 +240,9 @@ export function VillageRiskMap({
         )}
       </div>
 
-      <p className="mt-3 text-xs text-[#5c6b54]">
+      <p className="mt-3 text-xs text-slate-500">
         Dashed circle shows the 100 km prediction zone around Kothri, Madhya Pradesh. Marker number is the risk score (0–100): Low under 34, Medium 34–66, High above 66.
       </p>
     </div>
   );
 }
-
